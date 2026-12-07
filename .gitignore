@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.py[cod]
+.env
+.DS_Store
+
+data/raw/
+data/processed/
+artifacts/
+checkpoints/
+outputs/
+
+mlruns/
+wandb/
