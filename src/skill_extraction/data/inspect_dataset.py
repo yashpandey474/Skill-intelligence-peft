@@ -20,6 +20,9 @@ split_names = dataset.keys()
 for split in split_names:
     print(f"Split: {split}, Number of samples: {len(dataset[split])}")
 
+
+# Training features
+print(f"Training features: {dataset['train'].features}")
 # inspect a few samples from the training dataset
 total_samples_processed = 0
 for i, sample in enumerate(dataset["train"]):
@@ -54,6 +57,10 @@ for i, sample in enumerate(dataset["train"]):
 
 # Validate the dataset structure, len(tokens) == len(tags_skill) == len(tags_knowledge)
 for split_name in split_names:
+    violations = 0
     for i, sample in enumerate(dataset[split_name]):
         if not (len(sample["tokens"]) == len(sample["tags_skill"]) == len(sample["tags_knowledge"])):
-            print(f"Sample {i} in split {split_name} has inconsistent lengths")
+            print(f"Length mismatch in split '{split_name}', sample index {i}")
+            violations += 1
+
+    print(f"Total violations in split '{split_name}': {violations}")
