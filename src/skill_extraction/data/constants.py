@@ -1,0 +1,2 @@
+dataset_revision = "33062e6bd0e03a5e01ae299ce0518f4613ef4298"
+dataset_name = "jjzha/skillspan"

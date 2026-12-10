@@ -1,9 +1,6 @@
 from datasets import load_dataset
-
+from src.skill_extraction.data.constants import dataset_name, dataset_revision
 # pinned so that newer versions dont change the results we get
-dataset_revision = "33062e6bd0e03a5e01ae299ce0518f4613ef4298"
-dataset_name = "jjzha/skillspan"
-
 
 dataset = load_dataset(
     dataset_name,
