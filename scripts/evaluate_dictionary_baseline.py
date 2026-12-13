@@ -5,6 +5,8 @@ from src.skill_extraction.baselines.dictionary_matcher import DictionaryMatcher,
 from src.skill_extraction.data.constants import dataset_name, dataset_revision
 import mlflow
 import logging
+import time
+
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
@@ -52,10 +54,16 @@ with mlflow.start_run():
     validation_dataset = dataset["validation"]
     logger.info(f"Number of validation samples: {len(validation_dataset)}")
     tp, fp, fn = 0, 0, 0
+    total_prediction_time = 0
     for i, sample in enumerate(validation_dataset):
+        start_time = time.perf_counter()
         predicted_spans = dictionary_matcher.predict(
             tokens=sample[tokens_feature_name]
         )
+        end_time = time.perf_counter()
+        prediction_time = end_time - start_time
+        total_prediction_time += prediction_time
+
         gold_spans = extract_spans(
             tokens=sample[tokens_feature_name],
             tags=sample[tags_feature_name]
@@ -87,7 +95,8 @@ with mlflow.start_run():
     mlflow.log_metric("tp", tp)
     mlflow.log_metric("fp", fp)
     mlflow.log_metric("fn", fn)
-
+    mlflow.log_metric("total_prediction_time", total_prediction_time)
+    mlflow.log_metric("average_prediction_time", total_prediction_time/len(validation_dataset))
 
     mlflow.log_metric("strict_precision", precision)
     mlflow.log_metric("strict_recall", recall)

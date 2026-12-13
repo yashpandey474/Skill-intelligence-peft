@@ -7,7 +7,6 @@ from src.skill_extraction.data.dataset_statistics import extract_spans
 from src.skill_extraction.evaluation.span_metrics import calculate_precision, evaluate_strict_spans, calculate_f1, calculate_recall
 from src.skill_extraction.baselines.dictionary_matcher import DictionaryMatcher, build_skill_lexicon
 from src.skill_extraction.data.constants import dataset_name, dataset_revision
-# pinned so that newer versions dont change the results we get
 import logging
 logging.basicConfig(
     level=logging.INFO,
@@ -161,6 +160,22 @@ for error in prediction_errors[:20]:
         error.predicted_span,
         error.sentence
     )
+
+logger.info(f"Total predictions: {total_predictions}")
+logger.info(f"Total gold spans: {total_gold_spans}")
+
+logger.info(f"Exact matches: {exact_matches}")
+logger.info(f"Boundary errors: {boundary_errors}")
+logger.info(f"Spurious: {spurious_spans}")
+logger.info(f"Missing: {missing_spans}")
+
+logger.info(
+    f"Reconstructed FP {boundary_errors + spurious_spans}"
+)
+
+logger.info(
+    f"Reconstructed FN: {boundary_errors + missing_spans}"
+)
 
 counts = Counter(
     error.error_type for error in prediction_errors
