@@ -42,7 +42,7 @@ class DictionaryMatcher:
 
         self.lexicon = lexicon
 
-    def predict(self, tokens):
+    def predict(self, tokens) -> list[Span]:
         entity_spans = []
         normalised_tokens = [
             token.casefold() for token in tokens

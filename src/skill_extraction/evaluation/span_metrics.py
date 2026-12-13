@@ -34,12 +34,12 @@ def calculate_f1(
     recall: float
 ) -> float:
     if not precision or not recall:
-        return 0
+        return 0.0
 
-    if precision < 0 or not recall < 0:
-        return 0
+    if precision < 0.0 or recall < 0.0:
+        return 0.0
 
-    return 2*(precision*recall)/(precision + recall)
+    return 2.0*(precision*recall)/(precision + recall)
 
 def evaluate_strict_spans(
     gold_spans: list[Span],

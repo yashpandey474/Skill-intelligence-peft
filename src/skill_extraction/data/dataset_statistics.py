@@ -4,13 +4,15 @@ from src.skill_extraction.data.models import Span
 from src.skill_extraction.data.bio_validator import validate_bio
 from datasets import load_dataset
 from src.skill_extraction.data.constants import dataset_revision, dataset_name
+import logging
 
+logger = logging.getLogger(__name__)
 def extract_spans(
     tokens, 
     tags
 ) -> list[Span]:
     if len(tokens) != len(tags):
-        print(f"Skipping seuqneces with unequal tokens and tags lengths: {len(tokens)} - {len(tags)}")
+        logger.info(f"Skipping seuqneces with unequal tokens and tags lengths: {len(tokens)} - {len(tags)}")
         return []
     
     entities = []
@@ -19,14 +21,26 @@ def extract_spans(
     for i, (token, tag) in enumerate(zip(tokens, tags)):
         if tag == "O":
             if current_tokens:
-                entities.append(Span(start_index=start_idx, end_index=i, entity_string=" ".join(current_tokens)))
+                entities.append(
+                    Span(
+                        start_index=start_idx,
+                        end_index=i, 
+                        entity_string=" ".join(current_tokens)
+                    )
+                )
 
-            current_toens = []
+            current_tokens = []
             start_idx = None
 
         elif tag == "B":
             if current_tokens:
-                entities.append(Span(start_index=start_idx, end_index=i, entity_string=" ".join(current_tokens)))
+                entities.append(
+                    Span(
+                        start_index=start_idx, 
+                        end_index=i, 
+                        entity_string=" ".join(current_tokens)
+                    )
+                )
 
             current_tokens = [token]
             start_idx = i
