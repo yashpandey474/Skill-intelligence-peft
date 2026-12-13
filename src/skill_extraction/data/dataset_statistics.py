@@ -36,7 +36,13 @@ def extract_spans(
                 current_tokens.append(token)
 
     if current_tokens:
-        entities.append(Span(start_index=start_idx, end_index=len(tokens), entity_string" ".join(current_tokens)))
+        entities.append(
+            Span(
+                start_index=start_idx,
+                end_index=len(tokens), 
+                entity_string=" ".join(current_tokens)
+            )
+        )
     return entities
 
 def calculate_tag_counts(

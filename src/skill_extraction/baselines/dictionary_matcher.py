@@ -1,7 +1,7 @@
 from collections import defaultdict
 
-from skill_extraction.data.dataset_statistics import extract_spans, normalise_span
-from skill_extraction.data.models import Span
+from src.skill_extraction.data.dataset_statistics import extract_spans, normalise_span
+from src.skill_extraction.data.models import Span
 
 
 def build_skill_lexicon(
@@ -30,11 +30,13 @@ class DictionaryMatcher:
     def __init__(self, skill_lexicon):
         lexicon = {}
         for k in skill_lexicon.keys():
+            if not k:
+                continue
             first_token = k[0]
             if first_token not in lexicon:
                 lexicon[first_token] = []
 
-            lexicon[k[0]].append(k)
+            lexicon[first_token].append(k)
         for k, v in lexicon.items():
             lexicon[k] = sorted(v, key=len, reverse=True)
 
