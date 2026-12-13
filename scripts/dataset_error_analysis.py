@@ -53,17 +53,22 @@ dictionary_matcher = DictionaryMatcher(
 # Prediction and evaluation on validation dataset
 validation_dataset = dataset["validation"]
 logger.info(f"Number of validation samples: {len(validation_dataset)}")
-tp, fp, fn = 0, 0, 0
+exact_matches, boundary_errors, spurious_spans, missing_spans = 0, 0, 0, 0
+total_predictions = 0
+total_gold_spans = 0
+
 prediction_errors: list[PredictionError] = []
 
 for sample_idx, sample in enumerate(validation_dataset):
     predicted_spans = dictionary_matcher.predict(
         tokens=sample[tokens_feature_name]
     )
+    total_predictions+=len(predicted_spans)
     gold_spans = extract_spans(
         tokens=sample[tokens_feature_name],
         tags=sample[tags_feature_name]
     )
+    total_gold_spans+=len(gold_spans)
 
     predicted_spans = sorted(
         predicted_spans,
@@ -87,6 +92,7 @@ for sample_idx, sample in enumerate(validation_dataset):
         if exact_match(predicted, gold):
             i+=1
             j+=1
+            exact_matches+=1
             continue
 
         elif overlap(predicted, gold):
@@ -100,6 +106,7 @@ for sample_idx, sample in enumerate(validation_dataset):
             )
             i+=1
             j+=1
+            boundary_errors+=1
         elif predicted.end_index <= gold.start_index:
             # Spurious
             prediction_errors.append(
@@ -110,6 +117,7 @@ for sample_idx, sample in enumerate(validation_dataset):
                 )
             )
             i+=1
+            spurious_spans+=1
         elif predicted.start_index >= gold.end_index:
             # Missed the gold span
             prediction_errors.append(
@@ -120,6 +128,7 @@ for sample_idx, sample in enumerate(validation_dataset):
                 )
             )
             j+=1
+            missing_spans+=1
 
     # remaining predictions are spurious
     while i < len(predicted_spans):
@@ -131,6 +140,7 @@ for sample_idx, sample in enumerate(validation_dataset):
             )
         )
         i+=1
+        spurious_spans+=1
 
     while j < len(gold_spans):
         prediction_errors.append(
@@ -141,6 +151,7 @@ for sample_idx, sample in enumerate(validation_dataset):
             )
         )
         j+=1
+        missing_spans+=1
 
 for error in prediction_errors[:20]:
     logger.info(
