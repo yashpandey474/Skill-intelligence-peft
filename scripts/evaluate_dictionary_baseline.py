@@ -7,11 +7,9 @@ import mlflow
 import logging
 import time
 
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
-    datefmt="%Y-%m-%d %H:%M:%S",
-)
+from utils.logging import configure_logging
+
+configure_logging()
 logger = logging.getLogger(__name__)
 
 mlflow.set_tracking_uri("http://127.0.0.1:5000")
